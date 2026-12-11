@@ -1,0 +1,18 @@
+# Entornos y variables sensibles
+.env
+.env.*
+*.local
+
+# Dependencias y cachés locales
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Archivos de sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

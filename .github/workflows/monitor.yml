@@ -1,0 +1,58 @@
+name: Monitor de portafolio
+
+on:
+  schedule:
+    # Cada 30 min, lun-vie, 13:00-21:30 UTC. Cubre horario de invierno (14:30-21:00)
+    # y de verano (13:30-20:00); el script ignora lo que caiga fuera de la bolsa.
+    - cron: "*/30 13-21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "Qué ejecutar"
+        type: choice
+        default: test
+        options: [test, auto, monitor, resumen]
+      forzar:
+        description: "Ignorar horario de bolsa y feriados (pruebas)"
+        type: boolean
+        default: false
+      simular:
+        description: "Solo imprimir en el log (no envía ni registra)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-portafolio
+  cancel-in-progress: false
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: worker/requirements.txt
+
+      - name: Instalar dependencias
+        run: pip install -r worker/requirements.txt
+
+      - name: Ejecutar vigilante
+        working-directory: worker
+        env:
+          PYTHONUNBUFFERED: "1"
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MODO: ${{ inputs.modo || 'auto' }}
+          FORZAR: ${{ inputs.forzar && '--forzar' || '' }}
+          SIMULAR: ${{ inputs.simular && '--dry-run' || '' }}
+        run: python run_check.py --modo "$MODO" $FORZAR $SIMULAR

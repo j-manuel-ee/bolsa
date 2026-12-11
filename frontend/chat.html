@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f141a" />
+  <title>Asistente de Portafolio · Gemini</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./chat.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Vista de inicio de sesión -->
+    <section id="login-view" class="card auth-card" aria-label="Iniciar sesión">
+      <div class="auth-header">
+        <span class="badge">Monitor de Inversiones</span>
+        <h1>Inicia sesión</h1>
+        <p class="muted">
+          Accede con tu cuenta autorizada de Supabase para consultar el análisis educativo de tu portafolio.
+        </p>
+      </div>
+
+      <form id="login-form" class="stack" novalidate>
+        <div class="field">
+          <label for="email-input">Correo electrónico</label>
+          <input
+            id="email-input"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="tu_correo@ejemplo.com"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="password-input">Contraseña</label>
+          <input
+            id="password-input"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+
+        <p id="login-error" class="error-text" role="alert" hidden></p>
+
+        <button id="login-submit" type="submit" class="btn btn-primary">
+          Entrar al chat
+        </button>
+      </form>
+    </section>
+
+    <!-- Vista principal del chat -->
+    <section id="chat-view" class="card chat-card" aria-label="Chat de inversiones" hidden>
+      <header class="chat-header">
+        <div>
+          <div class="title-row">
+            <h1>Asistente educativo</h1>
+            <span class="badge badge-model">gemini-4-hydrogen</span>
+          </div>
+          <p id="session-user" class="muted small-text"></p>
+        </div>
+
+        <div class="header-actions">
+          <button id="toggle-compras-btn" type="button" class="btn btn-ghost">
+            Compras
+          </button>
+          <button id="clear-chat-btn" type="button" class="btn btn-ghost">
+            Limpiar
+          </button>
+          <button id="logout-btn" type="button" class="btn btn-secondary">
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+
+      <!-- Gráfica en tiempo real de USD/MXN -->
+      <section class="chart-panel" aria-label="Gráfica en tiempo real USD/MXN">
+        <div class="chart-toolbar">
+          <span class="small-text muted">Tipo de cambio en tiempo real · USD/MXN</span>
+          <button id="toggle-chart-btn" type="button" class="btn btn-ghost">
+            Ocultar gráfica
+          </button>
+        </div>
+
+        <div id="usdmxn-chart-box" class="chart-box">
+          <div id="tradingview_usdmxn" class="tradingview-target"></div>
+        </div>
+      </section>
+
+      <!-- Gestor de compras en Supabase -->
+      <section id="compras-panel" class="compras-panel" aria-label="Gestión de compras" hidden>
+        <div class="compras-header">
+          <div>
+            <h2>Mis compras registradas</h2>
+            <p class="muted small-text">Agrega, edita o elimina registros de la tabla compras.</p>
+          </div>
+          <button id="reload-compras-btn" type="button" class="btn btn-ghost">
+            Actualizar lista
+          </button>
+        </div>
+
+        <form id="compra-form" class="compra-form" novalidate>
+          <div class="field">
+            <label for="compra-fecha">Fecha</label>
+            <input id="compra-fecha" name="fecha" type="date" required />
+          </div>
+
+          <div class="field">
+            <label for="compra-ticker">Ticker</label>
+            <input
+              id="compra-ticker"
+              name="ticker"
+              type="text"
+              maxlength="16"
+              placeholder="AAPL"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="compra-nombre">Nombre</label>
+            <input
+              id="compra-nombre"
+              name="nombre"
+              type="text"
+              maxlength="120"
+              placeholder="Apple Inc."
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="compra-sector">Sector</label>
+            <input
+              id="compra-sector"
+              name="sector"
+              type="text"
+              maxlength="80"
+              placeholder="Technology / Financial Services"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="compra-monto-usd">Monto (USD)</label>
+            <input
+              id="compra-monto-usd"
+              name="monto_usd"
+              type="number"
+              step="0.0001"
+              min="0.0001"
+              placeholder="5.0000"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="compra-precio-usd">Precio compra (USD)</label>
+            <input
+              id="compra-precio-usd"
+              name="precio_compra_usd"
+              type="number"
+              step="0.0001"
+              min="0.0001"
+              placeholder="235.5000"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="compra-tc-mxn">TC compra (MXN)</label>
+            <input
+              id="compra-tc-mxn"
+              name="tc_compra_mxn"
+              type="number"
+              step="0.0001"
+              min="0.0001"
+              placeholder="17.4800"
+              required
+            />
+          </div>
+
+          <div class="compra-form-actions">
+            <button id="save-compra-btn" type="submit" class="btn btn-primary">
+              Agregar compra
+            </button>
+            <button id="cancel-edit-btn" type="button" class="btn btn-ghost" hidden>
+              Cancelar edición
+            </button>
+          </div>
+        </form>
+
+        <p id="compras-feedback" class="compras-feedback" role="status" hidden></p>
+
+        <div class="compras-table-wrap">
+          <table class="compras-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Ticker</th>
+                <th>Nombre</th>
+                <th>Sector</th>
+                <th>Monto USD</th>
+                <th>Precio USD</th>
+                <th>TC MXN</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="compras-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="quick-prompts" aria-label="Consultas rápidas">
+        <button
+          type="button"
+          class="chip"
+          data-prompt="¿Cómo va mi portafolio hoy y qué pasa con el tipo de cambio?"
+        >
+          Resumen y tipo de cambio
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-prompt="Explícame qué pasa si el dólar baja frente al peso pero mis acciones en USD suben"
+        >
+          Riesgo cambiario
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-prompt="¿Qué riesgos implica concentrar inversiones en un mismo sector?"
+        >
+          Diversificación
+        </button>
+      </div>
+
+      <div id="messages-list" class="messages-list" aria-live="polite"></div>
+
+      <p id="chat-status" class="status-text" role="status" hidden></p>
+
+      <form id="chat-form" class="composer" novalidate>
+        <label for="message-input" class="sr-only">Escribe tu pregunta</label>
+        <textarea
+          id="message-input"
+          name="message"
+          rows="2"
+          maxlength="4000"
+          placeholder="Pregunta sobre tu portafolio, rendimiento en USD/MXN o conceptos..."
+          required
+        ></textarea>
+
+        <div class="composer-footer">
+          <span class="disclaimer">
+            Uso educativo únicamente; no constituye asesoría financiera ni recomendación de compra/venta.
+          </span>
+          <div class="composer-right">
+            <span id="char-counter" class="muted small-text">0 / 4000</span>
+            <button id="send-btn" type="submit" class="btn btn-primary">
+              Enviar
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <script type="module" src="./chat.js"></script>
+</body>
+</html>
